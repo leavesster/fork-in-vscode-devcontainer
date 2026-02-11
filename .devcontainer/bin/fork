@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${CTR_WS:?CTR_WS is required}"
+: "${HOST_WS:?HOST_WS is required}"
+
+bridge_host="${FORK_BRIDGE_HOST:-host.docker.internal}"
+bridge_port="${FORK_BRIDGE_PORT:-46666}"
+
+if [[ "$PWD" != "$CTR_WS"* ]]; then
+  echo "fork wrapper error: current path is outside CTR_WS" >&2
+  echo "PWD=$PWD" >&2
+  echo "CTR_WS=$CTR_WS" >&2
+  exit 1
+fi
+
+rel="${PWD#${CTR_WS}}"
+host_path="${HOST_WS}${rel}"
+
+token_header=()
+if [[ -n "${FORK_BRIDGE_TOKEN:-}" ]]; then
+  token_header=( -H "x-fork-token: ${FORK_BRIDGE_TOKEN}" )
+fi
+
+curl -fsS -X POST "http://${bridge_host}:${bridge_port}/open" \
+  -H "content-type: application/json" \
+  "${token_header[@]}" \
+  -d "{\"path\":\"${host_path}\"}" \
+  >/dev/null
+
+echo "Opened in Fork: ${host_path}"
+

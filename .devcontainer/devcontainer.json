@@ -1,0 +1,12 @@
+{
+  "name": "fork-bridge-demo",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "remoteEnv": {
+    "HOST_WS": "${localWorkspaceFolder}",
+    "CTR_WS": "${containerWorkspaceFolder}",
+    "FORK_BRIDGE_HOST": "host.docker.internal",
+    "FORK_BRIDGE_PORT": "46666",
+    "PATH": "${containerWorkspaceFolder}/.devcontainer/bin:${containerEnv:PATH}"
+  }
+}
+
